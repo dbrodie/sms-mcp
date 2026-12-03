@@ -1,0 +1,7 @@
+/target/
+/reference/
+/scratch/
+# local state / data dirs used while developing
+/.local/
+# Docker compose HTTP bearer token
+/http-token.txt

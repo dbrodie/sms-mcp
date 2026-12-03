@@ -1,0 +1,35 @@
+[package]
+name = "sms-mcp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT"
+description = "Headless service exposing an Android phone's SMS (via the Phone Link protocol) as MCP tools"
+
+[dependencies]
+# The Phone Link protocol engine (nnnlog/phone-link, MIT), from our fork: upstream 0601e83 plus one
+# commit adding the optional MsaTokenProvider edge (docs/research/04-device-code-injection.md).
+phonelink-engine = { git = "https://github.com/dbrodie/phone-link", rev = "f54e30696291fc257d49cfbb305ccbc3faafcc1e" }
+
+rmcp = { version = "3.11", features = ["server", "macros", "transport-io", "transport-streamable-http-server"] }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "signal", "io-std", "io-util", "net", "fs"] }
+tokio-util = "0.7"
+async-trait = "0.1"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+qrcode = { version = "0.14", default-features = false }
+libc = "0.2"
+# HTTP client for the device-code sign-in flow (rustls, matching the engine — no OpenSSL).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+tokio = { version = "1", features = ["test-util"] }

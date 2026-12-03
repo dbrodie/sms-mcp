@@ -1,0 +1,31 @@
+# sms-mcp as a long-running MCP server over HTTP. See docs/DOCKER.md.
+# First-time setup (once, interactive):
+#   docker compose run --rm sms-mcp login
+#   docker compose run --rm sms-mcp pair
+# Then: docker compose up -d
+services:
+  sms-mcp:
+    image: sms-mcp:local
+    build: .
+    command: ["serve"]
+    restart: unless-stopped
+    environment:
+      SMS_MCP_HTTP: "0.0.0.0:8080"
+      SMS_MCP_HTTP_TOKEN_FILE: /run/secrets/sms_mcp_http_token
+      SMS_MCP_DEVICE_NAME: sms-mcp
+      # SMS_MCP_ALLOW_SEND: "1"   # enable send_sms deliberately
+    secrets:
+      - sms_mcp_http_token
+    ports:
+      - "127.0.0.1:8080:8080"     # publish wider only behind TLS (reverse proxy)
+    volumes:
+      - sms-mcp-state:/state
+      - sms-mcp-data:/data
+
+secrets:
+  sms_mcp_http_token:
+    file: ./http-token.txt         # create it: openssl rand -hex 32 > http-token.txt; chmod 600
+
+volumes:
+  sms-mcp-state:
+  sms-mcp-data:

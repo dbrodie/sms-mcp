@@ -1,0 +1,13 @@
+# Keep the build context to what the build needs.
+.git/
+target/
+reference/
+scratch/
+.local/
+docs/
+tests/
+*.md
+!README.md
+Dockerfile
+.dockerignore
+compose.yaml
